@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 3: Mother's Day Lesson</title>
+<style>
+  /* --- GLOBAL STYLES --- */
+  body {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+    background: url('background.gif') center/cover fixed, #ffe6e6;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    color: #333;
+    overflow: hidden; /* Locks the page so NO scrolling happens */
+  }
+
+  .app-container {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    /* Strictly pins the box to 2cm margins on all sides while avoiding the 80px widget */
+    position: absolute;
+    top: 2cm;
+    bottom: calc(2cm + 80px); 
+    left: 2cm;
+    right: 2cm;
+    padding: 2vh 3vw;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .header {
+    font-size: 4.5vh;
+    font-weight: bold;
+    color: #d63384;
+    border-bottom: 3px dashed #ffb3c6;
+    padding-bottom: 1vh;
+    margin-bottom: 1vh;
+    flex-shrink: 0;
+  }
+
+  p { font-size: 3.5vh; margin: 1vh 0; flex-shrink: 0; }
+
+  /* --- PAGE NAVIGATION --- */
+  .page { 
+    display: none; 
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center; /* Perfectly centers everything vertically */
+    width: 100%;
+    height: 100%;
+    animation: fadeIn 0.4s ease-in; 
+    overflow: hidden;
+  }
+  .page.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* --- BUTTONS --- */
+  button {
+    font-family: inherit;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    background-color: #ffb3c6;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #ff8fab;
+    transition: all 0.1s;
+    margin: 1vh;
+    font-size: 3vh; 
+    padding: 1.5vh 3vh;
+  }
+  button:hover { background-color: #ff8fab; }
+  button:active { transform: translateY(5px); box-shadow: 0 0 0 #ff8fab; }
+  .start-btn { background-color: #3a86ff; box-shadow: 0 5px 0 #00509d; font-size: 3.5vh; padding: 2vh 4vw; margin-top: 2vh; flex-shrink: 0;}
+  .start-btn:hover { background-color: #00509d; }
+
+  /* --- HOME PAGE --- */
+  .home-title { font-size: 8vh; color: #ff006e; margin-bottom: 1vh; line-height: 1.1; }
+  .home-emoji { font-size: 15vh; margin: 2vh 0; }
+
+  /* --- VOCAB GRID --- */
+  .vocab-grid {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2vw;
+    margin-top: 2vh;
+    width: 100%;
+  }
+  .vocab-card {
+    background: #fff;
+    border: 4px solid #ffb3c6;
+    border-radius: 15px;
+    padding: 2vh;
+    width: 16vw;
+    min-width: 160px;
+    font-size: 3.5vh;
+    font-weight: bold;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5vh; 
+  }
+  .vocab-card img { width: 14vh !important; height: 14vh !important; object-fit: contain; }
+
+  /* --- MATCHING GAME --- */
+  .match-container {
+    display: flex;
+    flex-direction: column; 
+    align-items: center;
+    gap: 4vh; 
+    margin-top: 2vh;
+    width: 100%;
+  }
+  .match-row {
+    display: flex;
+    flex-direction: row; 
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2vw;
+  }
+  .match-item {
+    background: #fff;
+    border: 3px solid #ffb3c6;
+    border-radius: 10px;
+    padding: 2vh 3vw;
+    font-size: 3.5vh;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+    min-width: 14vw;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .match-item:hover { background: #ffe6e6; transform: scale(1.05); }
+  .match-item.selected { border-color: #3a86ff; background: #e0fbfc; }
+  .match-item.matched { background: #d4edda; border-color: #28a745; opacity: 0.5; pointer-events: none; }
+  .emoji-item { height: 18vh; width: 18vh; padding: 1.5vh; }
+  .emoji-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+
+  /* --- X-RAY SCANNER --- */
+  .xray-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 5vw;
+    flex-wrap: nowrap;
+    margin-top: 2vh;
+    width: 100%;
+  }
+  .xray-left, .xray-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+  .xray-box {
+    background: #2a2a35;
+    padding: 2vh;
+    border-radius: 20px;
+    display: inline-block;
+    border: 6px solid #4a4a5a;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+  }
+  .xray-screen {
+    width: 38vh; 
+    height: 38vh;
+    background: #001111;
+    border: 3px solid #0ff;
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #xray-emoji { font-size: 20vh; transition: opacity 0.3s; width: 70%; height: 70%; display: flex; align-items: center; justify-content: center;}
+  .xray-active { filter: invert(1) brightness(2) contrast(2) drop-shadow(0 0 20px #0ff); }
+  #xray-laser {
+    position: absolute;
+    top: -30px;
+    left: 0;
+    width: 100%;
+    height: 25px;
+    background: rgba(0, 255, 255, 0.8);
+    box-shadow: 0 0 30px #0ff;
+    display: none;
+  }
+  .laser-anim { display: block !important; animation: scanMove 1.5s linear infinite; }
+  @keyframes scanMove { 0% { top: -30px; } 50% { top: 100%; } 100% { top: -30px; } }
+  
+  .xray-choices { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 1.5vh; 
+    width: 100%;
+    max-width: 350px;
+  }
+  .xray-choice-btn { 
+    margin: 0.5vh 0; 
+    background-color: #8338ec; 
+    box-shadow: 0 5px 0 #3a0ca3; 
+    font-size: 3.5vh;
+    padding: 1.5vh;
+    width: 100%;
+  }
+
+  /* --- FIND MAMA --- */
+  .score-board { font-size: 4.5vh; font-weight: bold; color: #ff006e; margin-bottom: 1vh; flex-shrink: 0;}
+  .doors-container { 
+    display: flex; 
+    justify-content: center; 
+    gap: 4vw; 
+    margin-top: 3vh; 
+    position: relative; 
+  }
+  .door-card {
+    font-size: 15vh;
+    width: 20vw;  
+    height: 38vh; 
+    max-width: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: #fff;
+    border: 8px solid #8338ec;
+    border-radius: 20px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+  }
+  .door-card:hover { background-color: #f8f9fa; }
+  .door-card.disabled { pointer-events: none; opacity: 0.9; }
+
+  /* --- STORY & QUIZ --- */
+  .story-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: center;
+    gap: 4vw;
+    flex-wrap: nowrap;
+    margin-top: 2vh;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .story-left, .story-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .quiz-box { 
+    width: 100%; 
+    box-sizing: border-box; 
+    background: #e0fbfc; 
+    padding: 3vh; 
+    border-radius: 15px; 
+  }
+  .quiz-question { font-size: 4.5vh; font-weight: bold; margin-bottom: 3vh; color: #00509d; }
+  .quiz-options { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: 1.5vh; 
+  }
+  .quiz-option { 
+    background-color: #3a86ff; 
+    box-shadow: 0 5px 0 #00509d; 
+    width: 100%; 
+    max-width: 80%; 
+    font-size: 3.5vh; 
+    padding: 1.5vh; 
+    margin: 0;
+  }
+  .quiz-result { font-size: 3.5vh; font-weight: bold; margin-top: 2vh; min-height: 4vh; }
+
+  /* --- STORY REWARD --- */
+  .gift-sentence-box {
+    background: #e0fbfc;
+    border: 4px dashed #3a86ff;
+    border-radius: 15px;
+    padding: 2vh;
+    font-size: 4.5vh;
+    font-weight: bold;
+    color: #00509d;
+    width: 100%;
+    max-width: 800px;
+    margin-top: 2vh;
+  }
+  .blank-space {
+    display: inline-block;
+    min-width: 10vw;
+    border-bottom: 4px solid #00509d;
+    color: #d63384;
+    text-align: center;
+    padding: 0 1vh;
+  }
+
+  /* --- REVIEW PAGE --- */
+  .review-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5vh;
+    margin-top: 2vh;
+    width: 100%;
+    max-height: 60vh; /* Limits height to fit inside the screen */
+    overflow-y: auto; /* Allows smooth scrolling strictly inside this box */
+    padding: 0 2vw;
+  }
+  .review-item {
+    background: #fff;
+    border: 4px solid #ffb3c6;
+    border-radius: 15px;
+    padding: 2vh 3vw;
+    width: 100%;
+    max-width: 80vw;
+    text-align: left;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    flex-shrink: 0; /* Prevents text from being squished */
+  }
+  .review-q { color: #00509d; font-weight: bold; font-size: 3.5vh; margin-bottom: 1vh; }
+  .review-a { color: #d63384; font-weight: bold; font-size: 4vh; }
+
+  /* --- MAMA'S GIFT CAFE GAME --- */
+  .mamas-gift-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2vw;
+    margin-top: 2vh;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  .mg-middle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 2;
+  }
+  .mama-display, .kid-display {
+    background: #fff;
+    border: 6px solid #8338ec;
+    border-radius: 20px;
+    padding: 2vh;
+    width: 25vh;
+    height: 25vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    flex-shrink: 0;
+  }
+  .kid-display { border-color: #3a86ff; }
+  
+  .mg-decision-row {
+    display: flex;
+    gap: 2vw;
+    justify-content: center;
+    margin-top: 2vh;
+    flex-wrap: wrap;
+  }
+  .mg-decision-row button { font-size: 3.5vh; }
+  
+  .gift-selection-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2vw;
+    margin-top: 1vh;
+  }
+  .gift-choice-btn {
+    background: #fff;
+    border: 4px solid #ffb3c6;
+    border-radius: 15px;
+    width: 16vh;
+    height: 16vh;
+    cursor: pointer;
+    transition: 0.2s;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .gift-choice-btn:hover { transform: scale(1.1); background-color: #ffe6e6; }
+  .gift-choice-btn.selected { border-color: #80ed99; background-color: #eafaf1; box-shadow: 0 0 15px #80ed99; transform: scale(1.05); }
+  .mama-reward-box {
+    font-size: 8vh;
+    font-weight: bold;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popIn {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* --- BOTTOM NAVIGATION WIDGET --- */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: #ffb3c6;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    box-shadow: 0 -5px 15px rgba(0,0,0,0.2);
+    z-index: 1000;
+    border-top: 3px solid #ff8fab;
+    flex-wrap: wrap;
+  }
+  .nav-widget-btn {
+    background-color: transparent;
+    box-shadow: none;
+    color: #d63384;
+    margin: 0 5px;
+    padding: 8px 12px;
+    font-size: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 10px;
+  }
+  .nav-widget-btn:hover { background-color: rgba(255, 255, 255, 0.6); transform: translateY(-2px); }
+  .nav-widget-btn:active { box-shadow: none; transform: scale(0.95); }
+  .nav-icon { font-size: 30px; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header" id="main-header">🌸 Home 🌸</div>
+
+  <!-- 1. HOME PAGE -->
+  <div id="page-home" class="page active">
+    <h1 class="home-title">Happy Mother's Day!</h1>
+    <div class="home-emoji">👩‍👧</div>
+    <p>Let's learn English for Mom!</p>
+    <button class="start-btn" onclick="showPage('page-vocab')">Start Lesson ➡️</button>
+  </div>
+
+  <!-- 2. VOCABULARY PAGE -->
+  <div id="page-vocab" class="page">
+    <p>Look and read.</p>
+    <div class="vocab-grid">
+      <div class="vocab-card"><img src="a card.png" alt="a card"><span>a card</span></div>
+      <div class="vocab-card"><img src="a flower.png" alt="a flower"><span>a flower</span></div>
+      <div class="vocab-card"><img src="a gift.png" alt="a gift"><span>a gift</span></div>
+      <div class="vocab-card"><img src="a kiss.png" alt="a kiss"><span>a kiss</span></div>
+      <div class="vocab-card"><img src="a hug.png" alt="a hug"><span>a hug</span></div>
+    </div>
+    <div class="nav-buttons">
+      <button class="start-btn" onclick="showPage('page-match')">Next: Matching ➡️</button>
+    </div>
+  </div>
+
+  <!-- 3. MATCHING PAGE -->
+  <div id="page-match" class="page">
+    <p>Match the picture to the word.</p>
+    <div class="match-container">
+      <div class="match-row" id="match-emojis"></div>
+      <div class="match-row" id="match-words"></div>
+    </div>
+    <div class="nav-buttons">
+      <button id="match-next-btn" class="start-btn" style="display:none;" onclick="showPage('page-xray')">Next: Scanner ➡️</button>
+    </div>
+  </div>
+
+  <!-- 4. X-RAY SCANNER PAGE -->
+  <div id="page-xray" class="page">
+    <p>Scan for 3 seconds. What is it?</p>
+    <div class="xray-layout">
+      <div class="xray-left">
+        <div class="xray-box">
+          <div class="xray-screen">
+            <div id="xray-emoji"></div>
+            <div id="xray-laser"></div>
+          </div>
+        </div>
+        <button id="start-scan-btn" onclick="startScan()" class="start-btn">Scan Now!</button>
+      </div>
+      <div class="xray-right">
+        <div class="xray-choices" id="xray-choices"></div>
+        <div id="xray-review-container" style="display:none; flex-direction: column; align-items: center; justify-content: center;">
+          <div id="xray-result" style="font-size: 4vh; font-weight: bold; color: #00509d; margin-bottom: 2vh;"></div>
+          <button id="xray-next-btn" style="background-color: #80ed99; box-shadow: 0 5px 0 #57cc99; color: #22577a; font-size: 3.5vh; padding: 2vh 4vw;"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. FIND MAMA REWARD GAME (Scanner Reward) -->
+  <div id="page-reward" class="page">
+    <div class="score-board">Score: <span id="mama-score">0</span></div>
+    <p id="find-mama-message">Look carefully! Mama will hide.</p>
+    
+    <div class="doors-container" id="doors-container">
+      <div class="door-card disabled" onclick="guessDoor(this)">🚪</div>
+      <div class="door-card disabled" onclick="guessDoor(this)">🚪</div>
+      <div class="door-card disabled" onclick="guessDoor(this)">🚪</div>
+    </div>
+
+    <div class="nav-buttons">
+      <button id="mama-replay-btn" style="display:none; background-color: #fca311; box-shadow: 0 5px 0 #e85d04;" onclick="initMamaGame()">Play Again 🔄</button>
+      <button id="mama-next-btn" class="start-btn" style="display:none;"></button>
+    </div>
+  </div>
+
+  <!-- 6. STORY AND QUIZ PAGE -->
+  <div id="page-story" class="page">
+    <div class="story-layout">
+      <!-- LEFT SIDE: Picture dynamically matching the question -->
+      <div class="story-left">
+        <img id="story-question-img" src="story1.jpg" alt="Story Picture" style="max-height: 60vh; max-width: 100%; border-radius: 15px; border: 4px solid #3a86ff; object-fit: contain;">
+      </div>
+
+      <!-- RIGHT SIDE: Quiz -->
+      <div class="story-right">
+        <div class="quiz-box">
+          <div class="quiz-question" id="quiz-q">Question will appear here.</div>
+          <div class="quiz-options" id="quiz-opts"></div>
+          <div class="quiz-result" id="quiz-result"></div>
+          <button id="quiz-next-btn" class="start-btn" style="display:none; font-size: 3.5vh; width: 100%; max-width: 80%;" onclick="goToStoryRewardFromQuiz()">Choose a Gift Reward! 🎁</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6.5. STORY REWARD PAGE (Choose a Gift) -->
+  <div id="page-story-reward" class="page">
+    <p>Choose a gift for Mom!</p>
+    
+    <div class="gift-sentence-box">
+      I will give Mom a <span class="blank-space" id="sr-blank">_______</span>.
+    </div>
+    
+    <div class="gift-selection-row" id="sr-gift-choices" style="margin-top: 3vh;">
+      <!-- Filled by JS -->
+    </div>
+
+    <div style="margin-top: 4vh;">
+      <button id="sr-give-btn" class="start-btn" style="display:none; background-color: #8338ec; box-shadow: 0 5px 0 #3a0ca3;" onclick="revealStoryRewards()">Give Gift 🎁</button>
+      <button id="sr-next-btn" class="start-btn" style="display:none; background-color: #80ed99; box-shadow: 0 5px 0 #57cc99; color: #22577a;"></button>
+    </div>
+  </div>
+
+  <!-- 7. REVIEW PAGE -->
+  <div id="page-review" class="page">
+    <p>Let's review the questions and answers!</p>
+    <div class="review-container" id="review-list"></div>
+  </div>
+
+  <!-- 8. MAMA'S GIFT CAFE -->
+  <div id="page-mamas-gift" class="page">
+    <p>Choose 2 gifts for Mama!</p>
+    
+    <div class="mamas-gift-layout">
+      <!-- LEFT: Random Mama Picture -->
+      <div class="mama-display" id="mg-mama-box">
+        <img id="mg-mama-img" src="mama_1.png" alt="Mama" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+      </div>
+
+      <!-- MIDDLE: Choices, Sentence, Action -->
+      <div class="mg-middle">
+        <!-- 5 Vocabulary Choices -->
+        <div class="gift-selection-row" id="mg-gift-choices">
+          <!-- Filled by JS -->
+        </div>
+
+        <!-- The Sentence Pattern -->
+        <div class="gift-sentence-box">
+          This <span class="blank-space" id="mg-blank-1">____</span> and <span class="blank-space" id="mg-blank-2">____</span> are for you, Mom!
+        </div>
+
+        <!-- Result / Give Button -->
+        <div id="mg-action-area" style="min-height: 12vh; display: flex; align-items: center; justify-content: center; flex-direction: column; margin-top: 1vh;">
+          <button id="mg-give-btn" class="start-btn" style="display:none; background-color: #8338ec; box-shadow: 0 5px 0 #3a0ca3;" onclick="giveGiftsToMama()">Give Gifts to Mama! 💖</button>
+          
+          <!-- Open / Don't Open Decision Buttons -->
+          <div id="mg-decision-row" class="mg-decision-row" style="display:none;">
+            <button class="start-btn" style="background-color: #0f3; box-shadow: 0 5px 0 #0b2; color: #000;" onclick="openGift()">Open Gift 🎁</button>
+            <button class="start-btn" style="background-color: #e63946; box-shadow: 0 5px 0 #c1121f;" onclick="dontOpenGift()">Don't Open 🛑</button>
+          </div>
+
+          <div id="mg-reward-display" class="mama-reward-box" style="display:none;"></div>
+          <button id="mg-next-btn" class="start-btn" style="display:none;" onclick="initMamasGift()">Play Again 🔄</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Kid Picture -->
+      <div class="kid-display" id="mg-kid-box">
+        <img id="mg-kid-img" src="kid_1.png" alt="Kid" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAVIGATION WIDGET -->
+<div class="bottom-nav">
+  <button class="nav-widget-btn" onclick="showPage('page-home')">
+    <span class="nav-icon">🏠</span>Home
+  </button>
+  <button class="nav-widget-btn" onclick="showPage('page-vocab')">
+    <span class="nav-icon">📖</span>Vocabulary
+  </button>
+  <button class="nav-widget-btn" onclick="showPage('page-match'); initMatching();">
+    <span class="nav-icon">🧩</span>Match
+  </button>
+  <button class="nav-widget-btn" onclick="showPage('page-story'); initQuiz();">
+    <span class="nav-icon">📚</span>Story Time
+  </button>
+  <button class="nav-widget-btn" onclick="showPage('page-review'); initReview();">
+    <span class="nav-icon">📝</span>Review
+  </button>
+  <button class="nav-widget-btn" onclick="showPage('page-mamas-gift'); initMamasGift();">
+    <span class="nav-icon">🎁</span>Mama's Gift
+  </button>
+</div>
+
+<script>
+  // --- AUDIO SYSTEM (AI Generated Synth Sounds) ---
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  const audioCtx = new AudioContext();
+
+  let customAudio = null;
+  let customAudioTimer = null;
+
+  function playCustomSound(src) {
+    if (customAudio) customAudio.pause();
+    if (customAudioTimer) clearTimeout(customAudioTimer);
+    customAudio = new Audio(src);
+    customAudio.play().catch(e => console.log(e));
+    
+    // Automatically stop after 4 seconds
+    customAudioTimer = setTimeout(() => {
+      if (customAudio) customAudio.pause();
+    }, 4000);
+  }
+
+  function stopCustomSound() {
+    if (customAudio) customAudio.pause();
+    if (customAudioTimer) clearTimeout(customAudioTimer);
+  }
+
+  function initAudio() {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  window.addEventListener('click', initAudio, { once: true });
+  window.addEventListener('touchstart', initAudio, { once: true });
+
+  function playTone(freq, type, duration, vol=0.1) {
+    if (!audioCtx) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) { console.log(e); }
+  }
+
+  function playClick() { playTone(600, 'sine', 0.1, 0.05); }
+  function playCorrect() {
+    playTone(523.25, 'sine', 0.15, 0.1); 
+    setTimeout(() => playTone(659.25, 'sine', 0.15, 0.1), 150); 
+    setTimeout(() => playTone(783.99, 'sine', 0.25, 0.1), 300); 
+  }
+  function playWrong() {
+    playTone(300, 'sawtooth', 0.2, 0.05);
+    setTimeout(() => playTone(250, 'sawtooth', 0.3, 0.05), 150);
+  }
+  function playScan() {
+    if (!audioCtx) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+      osc.frequency.linearRampToValueAtTime(800, audioCtx.currentTime + 1.5);
+      osc.frequency.linearRampToValueAtTime(300, audioCtx.currentTime + 3.0);
+      gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      gainNode.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 2.8);
+      gainNode.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 3.0);
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 3.0);
+    } catch (e) {}
+  }
+  
+  function playPointsWin() {
+    playTone(440, 'square', 0.1, 0.05);
+    setTimeout(() => playTone(554.37, 'square', 0.1, 0.05), 100);
+    setTimeout(() => playTone(659.25, 'square', 0.1, 0.05), 200);
+    setTimeout(() => playTone(880, 'square', 0.3, 0.05), 300);
+  }
+
+  function playPoopPrank() {
+    if (!audioCtx) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.8);
+      gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gainNode.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.8);
+    } catch (e) {}
+  }
+
+  const pageTitles = {
+    'page-home': 'Home',
+    'page-vocab': 'Vocabulary',
+    'page-match': 'Matching Game',
+    'page-xray': 'Scanner Game',
+    'page-reward': 'Find Mama!',
+    'page-story': 'Story Time',
+    'page-story-reward': 'Story Reward',
+    'page-review': 'Story Review',
+    'page-mamas-gift': 'Mama\'s Gift'
+  };
+
+  let currentRewardSource = 'scanner'; 
+
+  function showPage(pageId) {
+    playClick(); 
+    stopCustomSound(); 
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+
+    const headerEl = document.getElementById('main-header');
+    if (headerEl && pageTitles[pageId]) {
+      headerEl.innerText = '🌸 ' + pageTitles[pageId] + ' 🌸';
+    }
+  }
+
+  const vocab = [
+    { word: "a card", image: "a card.png", short: "card" },
+    { word: "a flower", image: "a flower.png", short: "flower" },
+    { word: "a gift", image: "a gift.png", short: "gift" },
+    { word: "a kiss", image: "a kiss.png", short: "kiss" },
+    { word: "a hug", image: "a hug.png", short: "hug" }
+  ];
+
+  /* --- MATCHING LOGIC --- */
+  let selectedWordNode = null;
+  let selectedEmojiNode = null;
+  let matchesFound = 0;
+
+  function initMatching() {
+    const wordsCol = document.getElementById('match-words');
+    const emojisCol = document.getElementById('match-emojis');
+    wordsCol.innerHTML = ''; emojisCol.innerHTML = '';
+    let words = [...vocab].sort(() => Math.random() - 0.5);
+    let emojis = [...vocab].sort(() => Math.random() - 0.5);
+    words.forEach(v => {
+      let div = document.createElement('div');
+      div.className = 'match-item';
+      div.innerText = v.word;
+      div.onclick = () => selectMatchItem(div, 'word', v.word);
+      wordsCol.appendChild(div);
+    });
+    emojis.forEach(v => {
+      let div = document.createElement('div');
+      div.className = 'match-item emoji-item';
+      div.innerHTML = `<img src="${v.image}" alt="${v.word}"><span style="display:none;">${v.word}</span>`;
+      div.onclick = () => selectMatchItem(div, 'emoji', v.word);
+      emojisCol.appendChild(div);
+    });
+  }
+
+  function selectMatchItem(node, type, value) {
+    if (node.classList.contains('matched')) return;
+    playClick(); 
+    if (type === 'word') {
+      if (selectedWordNode) selectedWordNode.classList.remove('selected');
+      selectedWordNode = node;
+    } else {
+      if (selectedEmojiNode) selectedEmojiNode.classList.remove('selected');
+      selectedEmojiNode = node;
+    }
+    node.classList.add('selected');
+    node.dataset.value = value;
+
+    if (selectedWordNode && selectedEmojiNode) {
+      if (selectedWordNode.dataset.value === selectedEmojiNode.dataset.value) {
+        playCorrect(); 
+        selectedWordNode.classList.replace('selected', 'matched');
+        selectedEmojiNode.classList.replace('selected', 'matched');
+        matchesFound++;
+        if (matchesFound === 5) document.getElementById('match-next-btn').style.display = 'inline-block';
+      } else {
+        playWrong(); 
+        selectedWordNode.classList.remove('selected');
+        selectedEmojiNode.classList.remove('selected');
+      }
+      selectedWordNode = null;
+      selectedEmojiNode = null;
+    }
+  }
+  initMatching();
+
+  /* --- SCANNER LOGIC --- */
+  let scannerQueue = [...vocab].sort(() => Math.random() - 0.5);
+  let currentScanItem = null;
+
+  function prepareScannerRound() {
+    document.getElementById('xray-review-container').style.display = 'none';
+    document.getElementById('xray-choices').style.display = 'flex';
+    if (scannerQueue.length === 0) {
+      document.getElementById('xray-choices').style.display = 'none';
+      document.getElementById('xray-review-container').style.display = 'flex';
+      document.getElementById('xray-result').innerHTML = "All done! Great job! 🎉";
+      document.getElementById('start-scan-btn').style.display = 'none';
+      let nextBtn = document.getElementById('xray-next-btn');
+      nextBtn.innerText = "Next: Story ➡️";
+      nextBtn.onclick = () => { showPage('page-story'); initQuiz(); };
+      return;
+    }
+    currentScanItem = scannerQueue.pop();
+    document.getElementById('xray-emoji').innerHTML = `<img src="${currentScanItem.image}" alt="scan item" style="max-width: 100%; max-height: 100%; object-fit: contain;">`;
+    document.getElementById('xray-emoji').style.opacity = '0';
+    document.getElementById('xray-emoji').className = '';
+    document.getElementById('xray-choices').innerHTML = '';
+    document.getElementById('start-scan-btn').innerText = "Scan Now!";
+    document.getElementById('start-scan-btn').disabled = false;
+  }
+
+  function startScan() {
+    document.getElementById('start-scan-btn').disabled = true;
+    document.getElementById('start-scan-btn').innerText = "Scanning...";
+    playScan(); 
+    const emojiNode = document.getElementById('xray-emoji');
+    emojiNode.classList.add('xray-active');
+    emojiNode.style.opacity = '1';
+    const laser = document.getElementById('xray-laser');
+    laser.classList.add('laser-anim');
+    setTimeout(() => {
+      laser.classList.remove('laser-anim');
+      showScannerChoices();
+    }, 3000);
+  }
+
+  function showScannerChoices() {
+    const choicesDiv = document.getElementById('xray-choices');
+    choicesDiv.innerHTML = '';
+    vocab.forEach(v => {
+      let btn = document.createElement('button');
+      btn.className = 'xray-choice-btn';
+      btn.innerText = v.word;
+      btn.onclick = () => {
+        if (v.word === currentScanItem.word) {
+          playCorrect(); 
+          currentRewardSource = 'scanner';
+          document.getElementById('xray-choices').style.display = 'none';
+          document.getElementById('xray-emoji').classList.remove('xray-active');
+          let reviewContainer = document.getElementById('xray-review-container');
+          reviewContainer.style.display = 'flex';
+          document.getElementById('xray-result').innerHTML = `Correct! It is<br><span style="color:#d63384;">${v.word}</span>!`;
+          let nextBtn = document.getElementById('xray-next-btn');
+          nextBtn.innerText = "Find Mama Reward! 🎁";
+          nextBtn.onclick = () => { showPage('page-reward'); initMamaGame(); };
+        } else {
+          playWrong(); 
+          btn.style.backgroundColor = '#e63946';
+          setTimeout(() => { btn.style.backgroundColor = ''; }, 500);
+        }
+      };
+      choicesDiv.appendChild(btn);
+    });
+  }
+  prepareScannerRound();
+
+  /* --- FIND MAMA LOGIC (Scanner Reward) --- */
+  let mamaScore = 0;
+  let mamaDoorNode = null;
+  let canGuessDoor = false;
+
+  function swapNodes(n1, n2) {
+    const p1 = n1.parentNode;
+    const s1 = n1.nextSibling;
+    const p2 = n2.parentNode;
+    const s2 = n2.nextSibling;
+    if (s1 === n2) { p1.insertBefore(n2, n1); }
+    else if (s2 === n1) { p2.insertBefore(n1, n2); }
+    else { p1.insertBefore(n2, s1); p2.insertBefore(n1, s2); }
+  }
+
+  function initMamaGame() {
+    stopCustomSound(); 
+    document.getElementById('mama-score').innerText = mamaScore;
+    document.getElementById('mama-replay-btn').style.display = 'none';
+    document.getElementById('mama-next-btn').style.display = 'none';
+    const container = document.getElementById('doors-container');
+    const doors = Array.from(document.querySelectorAll('.door-card'));
+    doors.forEach(d => {
+      d.innerHTML = '🚪';
+      d.classList.add('disabled');
+      d.style.transform = '';
+    });
+    document.getElementById('find-mama-message').innerText = "Look carefully! Here is Mama!";
+    mamaDoorNode = doors[Math.floor(Math.random() * doors.length)];
+    setTimeout(() => {
+      mamaDoorNode.innerHTML = '<img src="mama.png" alt="Mama" style="max-width: 90%; max-height: 90%; object-fit: contain;">';
+      setTimeout(() => {
+        doors.forEach(d => d.innerHTML = '🚪');
+        document.getElementById('find-mama-message').innerText = "Mixing the rooms...";
+        let shuffleCount = 0;
+        let shuffleInterval = setInterval(() => {
+          let doorsArr = Array.from(document.querySelectorAll('.door-card'));
+          let idx1 = Math.floor(Math.random() * 3);
+          let idx2 = Math.floor(Math.random() * 3);
+          while(idx1 === idx2) { idx2 = Math.floor(Math.random() * 3); }
+          let d1 = doorsArr[idx1];
+          let d2 = doorsArr[idx2];
+          let rect1 = d1.getBoundingClientRect();
+          let rect2 = d2.getBoundingClientRect();
+          let dist = rect2.left - rect1.left;
+          d1.style.transition = 'transform 0.25s ease-in-out';
+          d2.style.transition = 'transform 0.25s ease-in-out';
+          d1.style.transform = `translateX(${dist}px)`;
+          d2.style.transform = `translateX(${-dist}px)`;
+          setTimeout(() => {
+            d1.style.transition = 'none';
+            d2.style.transition = 'none';
+            d1.style.transform = '';
+            d2.style.transform = '';
+            swapNodes(d1, d2);
+          }, 250);
+          shuffleCount++;
+          if (shuffleCount >= 8) {
+            clearInterval(shuffleInterval);
+            setTimeout(() => {
+              document.getElementById('find-mama-message').innerText = "Where is Mama? Click a door!";
+              document.querySelectorAll('.door-card').forEach(d => d.classList.remove('disabled'));
+              canGuessDoor = true;
+            }, 300);
+          }
+        }, 350); 
+      }, 1500);
+    }, 1000);
+  }
+
+  function guessDoor(clickedDoor) {
+    if (!canGuessDoor) return;
+    canGuessDoor = false;
+    const doors = document.querySelectorAll('.door-card');
+    doors.forEach(d => {
+      if (d === mamaDoorNode) {
+        d.innerHTML = '<img src="mama.png" alt="Mama" style="max-width: 90%; max-height: 90%; object-fit: contain;">';
+      } else { d.innerHTML = '⬛'; }
+      d.classList.add('disabled');
+    });
+
+    if (clickedDoor === mamaDoorNode) {
+      playCustomSound('yehey.mp3'); 
+      mamaScore += 3;
+      document.getElementById('find-mama-message').innerText = "You found Mama! +3 Points! 🎉";
+    } else {
+      playCustomSound('ohno.mp3'); 
+      mamaScore += 1;
+      document.getElementById('find-mama-message').innerText = "Not here! +1 Point. 🌟";
+    }
+    
+    document.getElementById('mama-score').innerText = mamaScore;
+    document.getElementById('mama-replay-btn').style.display = 'inline-block';
+    
+    let nextBtn = document.getElementById('mama-next-btn');
+    if (scannerQueue.length > 0) {
+      nextBtn.innerText = "Next Word ➡️";
+      nextBtn.onclick = () => { showPage('page-xray'); prepareScannerRound(); };
+    } else {
+      nextBtn.innerText = "Next: Story ➡️";
+      nextBtn.onclick = () => { showPage('page-story'); initQuiz(); };
+    }
+    nextBtn.style.display = 'inline-block';
+  }
+
+  /* --- STORY QUIZ LOGIC --- */
+  const quizData = [
+    { q: "1. Who's she?", opts: ["Mom", "Dad"], ans: 0, fullSentence: "She's Mom." },
+    { q: "2. The boy gives mom a ____.", opts: ["hug", "card"], ans: 0, fullSentence: "The boy gives mom a hug." },
+    { q: "3. The boy gives mom a ____.", opts: ["gift", "card"], ans: 1, fullSentence: "The boy gives mom a card." },
+    { q: "4. The girl gives mom a ____.", opts: ["flower", "kiss"], ans: 0, fullSentence: "The girl gives mom a flower." },
+    { q: "5. Mom gives them a ____ and ____.", opts: ["kiss and a hug", "card and a gift"], ans: 0, fullSentence: "Mom gives them a kiss and a hug." },
+    { q: "6. Who's she?", opts: ["Grandma", "Grandpa"], ans: 0, fullSentence: "She's Grandma." },
+    { q: "7. They give grandma a ____.", opts: ["hug", "flower"], ans: 0, fullSentence: "They give grandma a hug." },
+    { q: "8. Who will you say Happy Mother’s Day to?", opts: ["Mom and Grandma", "Dad and Grandpa"], ans: 0, fullSentence: "I will say Happy Mother’s Day to Mom and Grandma." }
+  ];
+  let currentQ = 0;
+
+  function initQuiz() {
+    currentQ = 0;
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    document.getElementById('quiz-next-btn').style.display = 'none';
+    document.getElementById('quiz-result').innerText = '';
+    const qData = quizData[currentQ];
+    document.getElementById('quiz-q').innerText = qData.q;
+    
+    // Load the picture matching the question
+    document.getElementById('story-question-img').src = `story${currentQ + 1}.jpg`;
+    
+    const optsDiv = document.getElementById('quiz-opts');
+    optsDiv.innerHTML = '';
+    qData.opts.forEach((opt, index) => {
+      let btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.innerText = opt;
+      btn.onclick = () => checkQuizAnswer(index, btn);
+      optsDiv.appendChild(btn);
+    });
+  }
+
+  function checkQuizAnswer(selectedIndex, btnNode) {
+    const qData = quizData[currentQ];
+    const optsDiv = document.getElementById('quiz-opts');
+    Array.from(optsDiv.children).forEach(b => b.disabled = true);
+
+    if (selectedIndex === qData.ans) {
+      playCorrect(); 
+      currentRewardSource = 'quiz'; 
+      btnNode.style.backgroundColor = '#80ed99';
+      document.getElementById('quiz-result').innerText = qData.fullSentence + " 🌟";
+      document.getElementById('quiz-result').style.color = '#22577a';
+      document.getElementById('quiz-next-btn').style.display = 'inline-block';
+    } else {
+      playWrong(); 
+      btnNode.style.backgroundColor = '#ccc';
+      document.getElementById('quiz-result').innerText = "Try again! ❌";
+      document.getElementById('quiz-result').style.color = '#c9184a';
+      setTimeout(() => {
+        Array.from(optsDiv.children).forEach(b => b.disabled = false);
+        btnNode.style.backgroundColor = '';
+        document.getElementById('quiz-result').innerText = '';
+      }, 1000);
+    }
+  }
+
+  function goToStoryRewardFromQuiz() {
+    showPage('page-story-reward');
+    initStoryReward();
+  }
+
+  function nextQuestion() {
+    currentQ++;
+    if (currentQ < quizData.length) {
+      loadQuestion();
+    }
+  }
+
+  /* --- STORY REWARD LOGIC --- */
+  let srSelectedGift = null;
+  let srPoints = [];
+
+  function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  function initStoryReward() {
+    srSelectedGift = null;
+    document.getElementById('sr-blank').innerText = "_______";
+    document.getElementById('sr-give-btn').style.display = 'none';
+    document.getElementById('sr-next-btn').style.display = 'none';
+    
+    // Hidden points for this round explicitly shuffled
+    srPoints = [1, 2, 1, 3, 2];
+    shuffleArray(srPoints);
+    
+    const choicesContainer = document.getElementById('sr-gift-choices');
+    choicesContainer.innerHTML = '';
+    vocab.forEach((v, index) => {
+      let btn = document.createElement('div');
+      btn.className = 'gift-choice-btn';
+      btn.style.position = 'relative';
+      btn.innerHTML = `
+        <img src="${v.image}" alt="${v.short}" style="max-width: 80%; max-height: 80%; pointer-events: none; object-fit: contain;">
+        <div id="sr-badge-${index}" style="display:none; position: absolute; top: -15px; right: -15px; background: #ff006e; color: white; padding: 5px 12px; border-radius: 50%; font-weight: bold; font-size: 3vh; box-shadow: 0 4px 8px rgba(0,0,0,0.3); border: 3px solid #fff;">+${srPoints[index]}</div>
+      `;
+      btn.onclick = () => selectSrGift(btn, v.short, index);
+      choicesContainer.appendChild(btn);
+    });
+  }
+
+  function selectSrGift(btnNode, giftName, index) {
+    if (document.getElementById('sr-give-btn').style.display === 'none' && document.getElementById('sr-next-btn').style.display === 'inline-block') return; 
+    
+    playClick();
+    Array.from(document.getElementById('sr-gift-choices').children).forEach(c => c.classList.remove('selected'));
+    btnNode.classList.add('selected');
+    srSelectedGift = index;
+    document.getElementById('sr-blank').innerText = giftName;
+    document.getElementById('sr-give-btn').style.display = 'inline-block';
+  }
+
+  function revealStoryRewards() {
+    document.getElementById('sr-give-btn').style.display = 'none';
+    playPointsWin(); 
+    
+    const children = document.getElementById('sr-gift-choices').children;
+    Array.from(children).forEach((child, index) => {
+       const badge = document.getElementById(`sr-badge-${index}`);
+       badge.style.display = 'block';
+       if (index !== srSelectedGift) {
+          child.style.opacity = '0.5'; 
+       } else {
+          badge.style.transform = 'scale(1.2)';
+          badge.style.zIndex = '10';
+       }
+    });
+    
+    let nextBtn = document.getElementById('sr-next-btn');
+    if (currentQ < quizData.length - 1) {
+      nextBtn.innerText = "Next Question ➡️";
+      nextBtn.onclick = () => { showPage('page-story'); nextQuestion(); };
+    } else {
+      nextBtn.innerText = "Review ➡️";
+      nextBtn.onclick = () => { showPage('page-review'); initReview(); };
+    }
+    nextBtn.style.display = 'inline-block';
+  }
+
+  /* --- REVIEW PAGE LOGIC --- */
+  function initReview() {
+    const reviewList = document.getElementById('review-list');
+    reviewList.innerHTML = '';
+    quizData.forEach(item => {
+      let div = document.createElement('div');
+      div.className = 'review-item';
+      let correctAns = item.opts[item.ans];
+      div.innerHTML = `
+        <div class="review-q">${item.q}</div>
+        <div class="review-a">✅ Answer: ${correctAns}</div>
+      `;
+      reviewList.appendChild(div);
+    });
+  }
+
+  /* --- MAMA'S GIFT CAFE LOGIC --- */
+  let mgSelectedGifts = [];
+  const mgRewards = [
+    { text: "+5 Points!", emoji: "⭐", color: "#3a86ff", type: "win" },
+    { text: "+7 Points!", emoji: "🌟", color: "#8338ec", type: "win" },
+    { text: "+10 Points!", emoji: "🏆", color: "#0f3", type: "win" },
+    { text: "Poop Prank!", emoji: "💩", color: "#8b5a2b", type: "poop" }
+  ];
+
+  const goodReactions = ['good_reaction_1.gif', 'good_reaction_2.gif', 'good_reaction_3.gif'];
+  const badReactions = ['bad_reaction_1.gif', 'bad_reaction_2.gif', 'bad_reaction_3.gif'];
+  let currentHiddenReward = null;
+
+  function initMamasGift() {
+    stopCustomSound(); 
+    mgSelectedGifts = [];
+    document.getElementById('mg-blank-1').innerText = "____";
+    document.getElementById('mg-blank-2').innerText = "____";
+    document.getElementById('mg-give-btn').style.display = 'none';
+    document.getElementById('mg-decision-row').style.display = 'none';
+    document.getElementById('mg-reward-display').style.display = 'none';
+    document.getElementById('mg-next-btn').style.display = 'none';
+    document.getElementById('mg-gift-choices').style.display = 'flex';
+    
+    // Pick random mama 1-6 and reset kid
+    const randomMamaNum = Math.floor(Math.random() * 6) + 1;
+    document.getElementById('mg-mama-img').src = `mama_${randomMamaNum}.png`;
+    document.getElementById('mg-kid-img').src = `kid_${randomMamaNum}.png`;
+
+    // Populate choices
+    const choicesContainer = document.getElementById('mg-gift-choices');
+    choicesContainer.innerHTML = '';
+    vocab.forEach(v => {
+      let btn = document.createElement('div');
+      btn.className = 'gift-choice-btn';
+      btn.innerHTML = `<img src="${v.image}" alt="${v.short}" style="max-width: 80%; max-height: 80%; pointer-events: none; object-fit: contain;">`;
+      btn.onclick = () => selectMgGift(btn, v.short);
+      choicesContainer.appendChild(btn);
+    });
+  }
+
+  function selectMgGift(btnNode, giftName) {
+    if (btnNode.classList.contains('selected')) return; 
+    if (mgSelectedGifts.length >= 2) return; 
+
+    playClick();
+    btnNode.classList.add('selected');
+    mgSelectedGifts.push(giftName);
+
+    if (mgSelectedGifts.length === 1) {
+      document.getElementById('mg-blank-1').innerText = mgSelectedGifts[0];
+    } else if (mgSelectedGifts.length === 2) {
+      document.getElementById('mg-blank-2').innerText = mgSelectedGifts[1];
+      document.getElementById('mg-give-btn').style.display = 'inline-block';
+    }
+  }
+
+  function giveGiftsToMama() {
+    document.getElementById('mg-give-btn').style.display = 'none';
+    document.getElementById('mg-gift-choices').style.display = 'none';
+    document.getElementById('mg-decision-row').style.display = 'flex';
+    playClick();
+    
+    // Pre-determine the reward before they make their choice
+    currentHiddenReward = mgRewards[Math.floor(Math.random() * mgRewards.length)];
+  }
+
+  function openGift() {
+    document.getElementById('mg-decision-row').style.display = 'none';
+
+    const rewardDisplay = document.getElementById('mg-reward-display');
+    rewardDisplay.innerHTML = `<div style="font-size: 10vh; line-height: 1.1;">${currentHiddenReward.emoji}</div><div>${currentHiddenReward.text}</div>`;
+    rewardDisplay.style.color = currentHiddenReward.color;
+    rewardDisplay.style.display = 'block';
+
+    const mamaImg = document.getElementById('mg-mama-img');
+    const kidImg = document.getElementById('mg-kid-img');
+
+    if (currentHiddenReward.type === 'win') {
+      playCustomSound('yehey.mp3');
+      mamaImg.src = goodReactions[Math.floor(Math.random() * goodReactions.length)];
+      kidImg.src = 'happy.gif';
+    } else {
+      playCustomSound('laughing.mp3');
+      mamaImg.src = badReactions[Math.floor(Math.random() * badReactions.length)];
+      kidImg.src = 'angry.gif';
+    }
+
+    document.getElementById('mg-next-btn').style.display = 'inline-block';
+  }
+
+  function dontOpenGift() {
+    document.getElementById('mg-decision-row').style.display = 'none';
+    
+    const rewardDisplay = document.getElementById('mg-reward-display');
+    const mamaImg = document.getElementById('mg-mama-img');
+    const kidImg = document.getElementById('mg-kid-img');
+    
+    if (currentHiddenReward.type === 'poop') {
+       // Safe from the poop!
+       rewardDisplay.innerHTML = `<div style="font-size: 10vh; line-height: 1.1;">🎁</div><div style="font-size: 4vh;">+3 Points!<br><span style="font-size:3vh; color:#555;">(Safe! It was a poop prank! 💩)</span></div>`; 
+       mamaImg.src = badReactions[Math.floor(Math.random() * badReactions.length)];
+       kidImg.src = 'happy.gif';
+       playCustomSound('yehey.mp3');
+    } else {
+       // Missed the good points!
+       rewardDisplay.innerHTML = `<div style="font-size: 10vh; line-height: 1.1;">🎁</div><div style="font-size: 4vh;">+3 Points!<br><span style="font-size:3vh; color:#555;">(You missed ${currentHiddenReward.text})</span></div>`; 
+       mamaImg.src = badReactions[Math.floor(Math.random() * badReactions.length)];
+       kidImg.src = 'cashier_meh.gif';
+       playCustomSound('ohno.mp3');
+    }
+
+    rewardDisplay.style.color = "#00509d";
+    rewardDisplay.style.display = 'block';
+
+    document.getElementById('mg-next-btn').style.display = 'inline-block';
+  }
+
+</script>
+
+</body>
+</html>
